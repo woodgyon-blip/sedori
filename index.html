@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>せどりチェッカー♡</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff4d8d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="せどり♡">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#08080f;--card:#0f0f1e;--card2:#18182a;
+  --pink:#ff4d8d;--red:#ff2d55;
+  --border:#2a1a35;--text:#fff;--muted:#9088a8;
+  --good:#22c55e;--warn:#f59e0b;--bad:#ef4444;--r:14px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:90px;-webkit-font-smoothing:antialiased;}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#1a0020,#08080f,#1a0010);border-bottom:2px solid var(--pink);padding:12px 16px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:100;}
+header h1{font-size:17px;font-weight:900;background:linear-gradient(135deg,var(--pink),var(--red));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;flex:1;}
+
+/* TABS */
+.tabs{display:flex;background:#06060f;border-bottom:1px solid var(--border);position:sticky;top:48px;z-index:99;}
+.tab-btn{flex:1;padding:10px 2px 8px;border:none;background:none;font-size:10px;font-weight:800;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.tab-btn .ti{font-size:18px;}
+.tab-btn.active{color:var(--pink);border-bottom-color:var(--pink);}
+
+/* PANES */
+.tab-pane{display:none;padding:13px;}
+.tab-pane.active{display:block;}
+
+/* CARDS */
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px;border:1px solid var(--border);}
+.sec{font-size:15px;font-weight:900;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.clabel{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+
+/* MODE TOGGLE */
+.mode-row{display:flex;background:#06060f;border-radius:10px;padding:3px;gap:2px;margin-bottom:12px;}
+.mode-btn{flex:1;padding:9px 4px;border:none;background:none;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .2s;}
+.mode-btn.active{background:linear-gradient(135deg,var(--pink),var(--red));color:#fff;}
+
+/* CAMERA */
+.cam-wrap{position:relative;background:#000;border-radius:12px;overflow:hidden;margin-bottom:10px;display:none;}
+#reader{width:100%;}
+.cam-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+.scan-box{width:220px;height:90px;border:2px solid rgba(255,77,141,.9);border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.5);position:relative;}
+.scan-line{position:absolute;left:4px;right:4px;height:2px;background:linear-gradient(90deg,transparent,var(--pink),transparent);animation:scanm 1.8s ease-in-out infinite;}
+@keyframes scanm{0%,100%{top:4px;}50%{top:calc(100% - 6px);}}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:13px 16px;border:none;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;transition:transform .15s,opacity .15s;white-space:nowrap;}
+.btn:active{transform:scale(.95);opacity:.82;}
+.btn-full{width:100%;}
+.btn-pink{background:linear-gradient(135deg,var(--pink),var(--red));color:#fff;}
+.btn-outline{background:transparent;border:2px solid var(--border);color:var(--text);}
+.btn-sm{padding:8px 12px;font-size:13px;border-radius:9px;}
+.btn-stop{width:100%;margin-top:8px;padding:11px;background:var(--card2);border:none;border-radius:10px;color:var(--muted);font-size:14px;font-weight:700;cursor:pointer;}
+.pair{display:flex;gap:8px;margin-bottom:10px;}
+.pair .btn{flex:1;font-size:13px;padding:11px 6px;}
+.btn-mc{background:#ff4455;color:#fff;}
+.btn-ya{background:#6600bb;color:#fff;}
+.btn-bo{background:#00897b;color:#fff;}
+
+/* INPUTS */
+.ig{margin-bottom:10px;}
+label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;}
+.yw{position:relative;}
+.ys{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700;pointer-events:none;font-size:14px;}
+input[type=number],input[type=text]{width:100%;padding:11px 11px 11px 26px;border:2px solid var(--border);border-radius:10px;font-size:16px;background:var(--card2);color:var(--text);-webkit-appearance:none;transition:border-color .2s;}
+input.ny{padding-left:11px;}
+input:focus{outline:none;border-color:var(--pink);}
+input::placeholder{color:var(--muted);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+/* PRODUCT CARD */
+.pcard{background:linear-gradient(135deg,#1a0020,#0a0012);border:1px solid rgba(255,77,141,.35);border-radius:var(--r);padding:14px;margin-bottom:12px;display:none;}
+.ptag{display:inline-block;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:800;margin-bottom:6px;background:rgba(255,77,141,.2);color:var(--pink);border:1px solid rgba(255,77,141,.4);}
+.pname{font-size:16px;font-weight:800;margin-bottom:3px;}
+.psub{font-size:12px;color:var(--muted);margin-bottom:10px;}
+
+/* ANALYSIS */
+.acard{background:var(--card2);border-radius:12px;padding:14px;margin-top:10px;display:none;}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.agi{background:rgba(255,255,255,.05);border-radius:9px;padding:10px 6px;text-align:center;}
+.agv{font-size:18px;font-weight:900;margin-bottom:2px;}
+.agl{font-size:10px;color:var(--muted);font-weight:700;}
+
+/* RANK */
+.rank-box{text-align:center;padding:16px;border-radius:12px;margin-bottom:10px;border:2px solid;}
+.rk-hot{background:rgba(255,77,141,.1);border-color:var(--pink);}
+.rk-ok{background:rgba(34,197,94,.1);border-color:var(--good);}
+.rk-meh{background:rgba(245,158,11,.1);border-color:var(--warn);}
+.rk-no{background:rgba(239,68,68,.1);border-color:var(--bad);}
+.rk-em{font-size:36px;margin-bottom:4px;}
+.rk-lb{font-size:17px;font-weight:900;}
+.rk-rs{font-size:12px;color:var(--muted);margin-top:4px;}
+
+/* TABLE */
+.ptable{width:100%;border-collapse:collapse;font-size:13px;}
+.ptable td{padding:6px 8px;border-bottom:1px solid var(--border);}
+.ptable td:last-child{text-align:right;font-weight:700;}
+.ptable tr:last-child td{border-bottom:none;}
+
+/* FILTER */
+.frow{display:flex;background:#06060f;border-radius:10px;padding:3px;gap:2px;margin-bottom:12px;overflow-x:auto;}
+.fb{flex:1;min-width:44px;padding:8px 4px;border:none;background:none;border-radius:8px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;}
+.fb.active{background:linear-gradient(135deg,var(--pink),var(--red));color:#fff;}
+
+/* LIST ITEMS */
+.li{background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px;border:1px solid var(--border);}
+.li.sold{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.04);}
+.li-top{display:flex;gap:10px;align-items:center;}
+.rdot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.d-hot{background:var(--pink);}
+.d-ok{background:var(--good);}
+.d-meh{background:var(--warn);}
+.d-no{background:var(--bad);}
+.d-none{background:var(--muted);}
+.li-info{flex:1;min-width:0;}
+.li-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.li-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.li-right{text-align:right;flex-shrink:0;}
+.li-profit{font-size:15px;font-weight:900;}
+.li-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+
+/* BUDGET */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;}
+.sv{font-size:22px;font-weight:900;margin-bottom:2px;}
+.sl{font-size:11px;color:var(--muted);font-weight:700;}
+.sold-row{background:var(--card2);border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid var(--border);}
+.sold-name{font-size:14px;font-weight:700;margin-bottom:6px;}
+.sold-nums{display:flex;justify-content:space-between;font-size:13px;align-items:center;}
+
+/* STATUS */
+.stmsg{text-align:center;padding:10px;font-size:13px;color:var(--muted);min-height:32px;}
+.stmsg.ok{color:var(--good);}
+.stmsg.err{color:var(--bad);}
+
+/* MODAL */
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:flex-end;}
+.mbg.open{display:flex;}
+.modal{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-height:88vh;overflow-y:auto;padding:20px 16px;}
+.mhandle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px;}
+.mtitle{font-size:18px;font-weight:900;margin-bottom:14px;}
+
+/* DIVIDER */
+.div{height:1px;background:var(--border);margin:12px 0;}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty .ei{font-size:48px;margin-bottom:10px;}
+.empty p{font-size:14px;line-height:1.6;}
+
+/* HINT */
+.hint{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.6;}
+
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <span style="font-size:22px">📦</span>
+  <h1>せどりチェッカー ♡</h1>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="go('scan')"><span class="ti">📷</span>スキャン</button>
+  <button class="tab-btn" onclick="go('market')"><span class="ti">📊</span>相場</button>
+  <button class="tab-btn" onclick="go('list')"><span class="ti">📋</span>リスト</button>
+  <button class="tab-btn" onclick="go('budget')"><span class="ti">💰</span>家計簿</button>
+  <button class="tab-btn" onclick="go('tools')"><span class="ti">🔧</span>ツール</button>
+</div>
+
+<!-- ========== SCAN ========== -->
+<div class="tab-pane active" id="tab-scan">
+  <!-- 直近5件 -->
+  <div id="recent-sales"></div>
+  <div class="card">
+    <div class="mode-row">
+      <button class="mode-btn active" id="mb-barcode" onclick="setMode('barcode')">📷 バーコード</button>
+      <button class="mode-btn" id="mb-photo" onclick="setMode('photo')">🔍 写真検索</button>
+      <button class="mode-btn" id="mb-text" onclick="setMode('text')">⌨️ 名前入力</button>
+    </div>
+
+    <!-- バーコード -->
+    <div id="sec-barcode">
+      <div class="cam-wrap" id="cam-wrap">
+        <div id="reader"></div>
+        <div class="cam-overlay"><div class="scan-box"><div class="scan-line"></div></div></div>
+      </div>
+      <button class="btn btn-pink btn-full" id="btn-scan" onclick="startScan()">📷 スキャン開始</button>
+      <button class="btn-stop" id="btn-stop" style="display:none" onclick="stopScan()">■ 停止</button>
+    </div>
+
+    <!-- 写真検索 -->
+    <div id="sec-photo" style="display:none">
+      <p class="hint">Googleレンズで商品を認識 → 商品名をコピー → 下の「名前入力」タブに貼り付けてね♡</p>
+      <button class="btn btn-pink btn-full" onclick="window.open('https://lens.google.com/','_blank')">🔍 Googleレンズを開く</button>
+    </div>
+
+    <!-- 名前入力 -->
+    <div id="sec-text" style="display:none">
+      <div class="ig">
+        <label>商品名・ISBN・JANコード</label>
+        <input type="text" class="ny" id="txt-input" placeholder="例：ワンピース 1巻" onkeydown="if(event.key==='Enter')txtSearch()">
+      </div>
+      <button class="btn btn-pink btn-full" onclick="txtSearch()">🔍 検索</button>
+    </div>
+
+    <div class="stmsg" id="scan-st"></div>
+  </div>
+
+  <!-- 商品カード -->
+  <div class="pcard" id="pcard">
+    <div class="ptag" id="ptag">📚 書籍</div>
+    <div class="pname" id="pname"></div>
+    <div class="psub" id="psub"></div>
+    <div class="ig" style="margin-top:10px">
+      <label>💸 仕入値（買った値段）</label>
+      <div class="yw"><span class="ys">¥</span><input type="number" id="buy-price" placeholder="110"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn btn-pink" style="flex:1" onclick="saveAndCheck()">📊 相場をチェック</button>
+      <button class="btn btn-outline btn-sm" onclick="saveOnly()">💾 保存だけ</button>
+    </div>
+    <button class="btn btn-outline btn-full" style="margin-top:8px;font-size:13px" onclick="searchWeight()">⚖️ 重さをGoogleで調べる</button>
+  </div>
+</div>
+
+<!-- ========== MARKET ========== -->
+<div class="tab-pane" id="tab-market">
+
+  <!-- 商品設定 -->
+  <div class="card">
+    <div class="clabel">🔍 チェックする商品</div>
+    <div class="ig"><input type="text" class="ny" id="mkt-name" placeholder="商品名を入力 or スキャンから自動入力"></div>
+    <div class="ig">
+      <label>💸 仕入値</label>
+      <div class="yw"><span class="ys">¥</span><input type="number" id="mkt-buy" placeholder="110"></div>
+    </div>
+  </div>
+
+  <!-- MERCARI -->
+  <div class="card">
+    <div class="sec">🛍️ メルカリ <span style="font-size:12px;color:var(--muted);font-weight:400">の相場</span></div>
+    <div class="pair">
+      <button class="btn btn-mc btn-sm" onclick="openMercari('on_sale')">出品中を見る →</button>
+      <button class="btn btn-mc btn-sm" onclick="openMercari('sold_out')">売れた商品を見る →</button>
+    </div>
+
+    <!-- 価格自動計算 -->
+    <div style="background:rgba(255,77,141,.08);border:1px solid rgba(255,77,141,.25);border-radius:12px;padding:12px;margin-bottom:12px">
+      <div style="font-size:12px;font-weight:800;color:var(--pink);margin-bottom:6px">✨ 価格を入力→自動計算</div>
+      <p class="hint" style="margin-bottom:8px">売れた商品の価格をカンマか改行で入力してね♡<br>例：300, 350, 280, 420, 310</p>
+      <textarea id="m-prices" rows="3" style="width:100%;padding:10px;background:var(--card2);border:2px solid var(--border);border-radius:10px;color:var(--text);font-size:15px;resize:none" placeholder="300, 350, 280, 420, 310"></textarea>
+      <button class="btn btn-pink btn-full" style="margin-top:8px;padding:11px" onclick="calcPrices('m')">⚡ 平均・最安・最高を自動計算</button>
+      <div id="m-calc-result" style="display:none;margin-top:8px;font-size:13px;background:rgba(255,255,255,.05);border-radius:8px;padding:10px"></div>
+    </div>
+
+    <p class="hint">↑ 出品中の数と成約数だけ手動で入力してね♡</p>
+    <div class="g2">
+      <div class="ig"><label>📦 現在の出品数</label><input type="number" class="ny" id="m-list" placeholder="45"></div>
+      <div class="ig"><label>✅ 3ヶ月の成約数</label><input type="number" class="ny" id="m-sold" placeholder="23"></div>
+    </div>
+    <div class="g2">
+      <div class="ig"><label>📉 出品最安値（自動入力↑）</label><div class="yw"><span class="ys">¥</span><input type="number" id="m-min" placeholder="200"></div></div>
+      <div class="ig"><label>📈 出品最高値（自動入力↑）</label><div class="yw"><span class="ys">¥</span><input type="number" id="m-max" placeholder="800"></div></div>
+    </div>
+    <div class="ig"><label>💰 平均成約価格（自動入力↑）</label><div class="yw"><span class="ys">¥</span><input type="number" id="m-avg" placeholder="350"></div></div>
+    <button class="btn btn-pink btn-full" onclick="analyze('m')">📊 メルカリを分析する</button>
+    <div class="acard" id="m-result">
+      <div class="rank-box" id="m-rbox"><div class="rk-em" id="m-em"></div><div class="rk-lb" id="m-lb"></div><div class="rk-rs" id="m-rs"></div></div>
+      <div class="agrid" id="m-grid"></div>
+      <table class="ptable"><tbody id="m-tbl"></tbody></table>
+    </div>
+  </div>
+
+  <!-- YAHOO -->
+  <div class="card">
+    <div class="sec">🏷️ ヤフオク <span style="font-size:12px;color:var(--muted);font-weight:400">の相場</span></div>
+    <div class="pair">
+      <button class="btn btn-ya btn-sm" onclick="openYahoo('active')">出品中を見る →</button>
+      <button class="btn btn-ya btn-sm" onclick="openYahoo('sold')">落札済みを見る →</button>
+    </div>
+
+    <!-- 価格自動計算 -->
+    <div style="background:rgba(102,0,187,.15);border:1px solid rgba(102,0,187,.35);border-radius:12px;padding:12px;margin-bottom:12px">
+      <div style="font-size:12px;font-weight:800;color:#bb88ff;margin-bottom:6px">✨ 価格を入力→自動計算</div>
+      <p class="hint" style="margin-bottom:8px">落札された価格をカンマか改行で入力してね♡</p>
+      <textarea id="y-prices" rows="3" style="width:100%;padding:10px;background:var(--card2);border:2px solid var(--border);border-radius:10px;color:var(--text);font-size:15px;resize:none" placeholder="300, 420, 380, 500, 350"></textarea>
+      <button class="btn btn-full" style="margin-top:8px;padding:11px;border-radius:10px;border:none;font-size:14px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#6600bb,#440088);color:#fff" onclick="calcPrices('y')">⚡ 平均・最安・最高を自動計算</button>
+      <div id="y-calc-result" style="display:none;margin-top:8px;font-size:13px;background:rgba(255,255,255,.05);border-radius:8px;padding:10px"></div>
+    </div>
+
+    <p class="hint">↑ 出品中の数と落札数だけ手動で入力してね♡</p>
+    <div class="g2">
+      <div class="ig"><label>📦 現在の出品数</label><input type="number" class="ny" id="y-list" placeholder="12"></div>
+      <div class="ig"><label>✅ 3ヶ月の落札数</label><input type="number" class="ny" id="y-sold" placeholder="8"></div>
+    </div>
+    <div class="g2">
+      <div class="ig"><label>📉 最低入札価格（自動入力↑）</label><div class="yw"><span class="ys">¥</span><input type="number" id="y-min" placeholder="300"></div></div>
+      <div class="ig"><label>📈 最高落札価格（自動入力↑）</label><div class="yw"><span class="ys">¥</span><input type="number" id="y-max" placeholder="600"></div></div>
+    </div>
+    <div class="ig"><label>💰 平均落札価格（自動入力↑）</label><div class="yw"><span class="ys">¥</span><input type="number" id="y-avg" placeholder="420"></div></div>
+    <button class="btn btn-full" style="background:linear-gradient(135deg,#6600bb,#440088);color:#fff;padding:13px;border-radius:12px;border:none;font-size:15px;font-weight:800;cursor:pointer" onclick="analyze('y')">📊 ヤフオクを分析する</button>
+    <div class="acard" id="y-result">
+      <div class="rank-box" id="y-rbox"><div class="rk-em" id="y-em"></div><div class="rk-lb" id="y-lb"></div><div class="rk-rs" id="y-rs"></div></div>
+      <div class="agrid" id="y-grid"></div>
+      <table class="ptable"><tbody id="y-tbl"></tbody></table>
+    </div>
+  </div>
+
+  <!-- BUY DECISION -->
+  <div class="card">
+    <div class="sec">🛒 買うべき？ランク判定</div>
+    <div class="ig"><label>🏪 ブックオフの販売価格</label><div class="yw"><span class="ys">¥</span><input type="number" id="bo-price" placeholder="110"></div></div>
+    <button class="btn btn-pink btn-full" onclick="calcBuy()">🎯 買うべきか判定する</button>
+    <div class="acard" id="bo-result">
+      <div class="rank-box" id="bo-rbox"><div class="rk-em" id="bo-em"></div><div class="rk-lb" id="bo-lb"></div><div class="rk-rs" id="bo-rs"></div></div>
+      <div class="agrid" id="bo-grid"></div>
+    </div>
+  </div>
+
+  <div style="height:20px"></div>
+</div>
+
+<!-- ========== LIST ========== -->
+<div class="tab-pane" id="tab-list">
+  <div class="frow">
+    <button class="fb active" onclick="setFilter('all',this)">全部</button>
+    <button class="fb" onclick="setFilter('hot',this)">🔥熱い</button>
+    <button class="fb" onclick="setFilter('ok',this)">✅買い</button>
+    <button class="fb" onclick="setFilter('meh',this)">🤔微妙</button>
+    <button class="fb" onclick="setFilter('no',this)">❌NG</button>
+    <button class="fb" onclick="setFilter('sold',this)">売済み</button>
+  </div>
+  <div id="list-body"></div>
+</div>
+
+<!-- ========== BUDGET ========== -->
+<div class="tab-pane" id="tab-budget">
+  <!-- 直近5件（家計簿にも表示） -->
+  <div id="recent-sales-budget"></div>
+  <!-- 月間目標 -->
+  <div class="card">
+    <div class="sec">🎯 今月の目標</div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+      <div class="yw" style="flex:1"><span class="ys">¥</span><input type="number" id="goal-input" placeholder="30000" onchange="saveGoal()"></div>
+      <button class="btn btn-pink btn-sm" onclick="saveGoal()">設定</button>
+    </div>
+    <div id="goal-display"></div>
+  </div>
+  <div class="sgrid" id="sgrid"></div>
+  <div class="card">
+    <div class="clabel">📆 売却記録</div>
+    <div id="budget-body"></div>
+  </div>
+  <div style="height:20px"></div>
+</div>
+
+<!-- ========== TOOLS ========== -->
+<div class="tab-pane" id="tab-tools">
+
+  <!-- 送料計算機 -->
+  <div class="card">
+    <div class="sec">📦 送料計算機</div>
+    <p class="hint">サイズと重さを入れると最安の送り方を教えます♡</p>
+    <div class="g2">
+      <div class="ig">
+        <label>📏 3辺の合計 (cm)</label>
+        <input type="number" class="ny" id="ship-size" placeholder="60">
+      </div>
+      <div class="ig">
+        <label>⚖️ 重さ (g)</label>
+        <input type="number" class="ny" id="ship-weight" placeholder="500">
+      </div>
+    </div>
+    <div class="ig">
+      <label>📋 商品の種類</label>
+      <select id="ship-type" style="width:100%;padding:11px;border:2px solid var(--border);border-radius:10px;font-size:15px;background:var(--card2);color:var(--text);-webkit-appearance:none">
+        <option value="normal">普通の商品</option>
+        <option value="book">本・CD・DVD</option>
+        <option value="game">ゲーム</option>
+      </select>
+    </div>
+    <button class="btn btn-pink btn-full" onclick="calcShipping()">📦 送料を計算する</button>
+    <div id="ship-result" style="display:none;margin-top:12px"></div>
+  </div>
+
+  <!-- 値引き交渉シミュレーター -->
+  <div class="card">
+    <div class="sec">💬 値引き交渉シミュレーター</div>
+    <p class="hint">「値引きしてください」が来たとき、いくらまで下げられるか計算します♡</p>
+    <div class="ig">
+      <label>💰 出品中の価格</label>
+      <div class="yw"><span class="ys">¥</span><input type="number" id="neg-price" placeholder="500"></div>
+    </div>
+    <div class="ig">
+      <label>💸 仕入値</label>
+      <div class="yw"><span class="ys">¥</span><input type="number" id="neg-buy" placeholder="110"></div>
+    </div>
+    <div class="ig">
+      <label>📦 送料（込みの場合は0）</label>
+      <div class="yw"><span class="ys">¥</span><input type="number" id="neg-ship" placeholder="0"></div>
+    </div>
+    <button class="btn btn-pink btn-full" onclick="calcNeg()">💬 シミュレーションする</button>
+    <div id="neg-result" style="display:none;margin-top:12px"></div>
+  </div>
+
+  <div style="height:20px"></div>
+</div>
+
+<!-- MODAL -->
+<div class="mbg" id="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle" id="modal-title"></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+let items = JSON.parse(localStorage.getItem('sedori') || '[]');
+let cur = null; // current scanned product
+let scanner = null, scanning = false;
+let curFilter = 'all';
+
+function save(){ localStorage.setItem('sedori', JSON.stringify(items)); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+
+// ===== TABS =====
+function go(tab){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  const idx = ['scan','market','list','budget','tools'].indexOf(tab);
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  if(tab==='list') renderList();
+  if(tab==='budget') renderBudget();
+  if(tab==='market' && cur) document.getElementById('mkt-name').value = cur.name;
+}
+
+// ===== SCAN MODE =====
+function setMode(m){
+  ['barcode','photo','text'].forEach(x=>{
+    document.getElementById('sec-'+x).style.display = x===m?'block':'none';
+    document.getElementById('mb-'+x).classList.toggle('active',x===m);
+  });
+  if(scanning) stopScan();
+}
+
+// ===== BARCODE =====
+async function startScan(){
+  document.getElementById('cam-wrap').style.display='block';
+  document.getElementById('btn-scan').style.display='none';
+  document.getElementById('btn-stop').style.display='block';
+  st('scan','カメラ起動中...');
+  scanner = new Html5Qrcode('reader');
+  try{
+    await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:100}},onCode,()=>{});
+    scanning=true;
+    st('scan','バーコードをカメラに向けてください ♡');
+  }catch(e){
+    st('scan','カメラが使えませんでした','err');
+    stopScan();
+  }
+}
+
+async function stopScan(){
+  if(scanner&&scanning){ try{await scanner.stop();scanner.clear();}catch(e){} scanning=false; }
+  document.getElementById('cam-wrap').style.display='none';
+  document.getElementById('btn-scan').style.display='block';
+  document.getElementById('btn-stop').style.display='none';
+}
+
+async function onCode(code){
+  await stopScan();
+  st('scan','取得中...');
+  if(/^97[89]\d{10}$/.test(code)||/^\d{10}$/.test(code)){
+    await lookupISBN(code);
+  } else {
+    showProduct({name:code, sub:'JANコード: '+code, tag:'📀 DVD/ゲーム/CD', isbn:code});
+    st('scan','✅ 読み取り完了！','ok');
+  }
+}
+
+async function lookupISBN(isbn){
+  try{
+    const r = await fetch(`https://api.openbd.jp/v1/get?isbn=${isbn}`);
+    const d = await r.json();
+    if(d[0]?.summary){
+      const s=d[0].summary;
+      showProduct({name:s.title||isbn, sub:[s.author,s.publisher].filter(Boolean).join(' / '), tag:'📚 書籍', isbn});
+      st('scan','✅ 書籍情報を取得しました！','ok');
+    } else {
+      showProduct({name:isbn, sub:'ISBN: '+isbn, tag:'📚 書籍', isbn});
+      st('scan','✅ 読み取り完了！','ok');
+    }
+  }catch(e){
+    showProduct({name:isbn, sub:'ISBN: '+isbn, tag:'📚 書籍', isbn});
+    st('scan','✅ 読み取り完了！','ok');
+  }
+}
+
+function searchWeight(){
+  if(!cur) return;
+  const q=encodeURIComponent(cur.name+' 重さ グラム サイズ');
+  window.open(`https://www.google.com/search?q=${q}`,'_blank');
+}
+
+function txtSearch(){
+  const q = document.getElementById('txt-input').value.trim();
+  if(!q) return;
+  if(/^97[89]\d{10}$/.test(q)||/^\d{10}$/.test(q)||/^\d{13}$/.test(q)){
+    lookupISBN(q);
+  } else {
+    showProduct({name:q, sub:'手動入力', tag:'📦 商品', isbn:''});
+  }
+}
+
+function showProduct(p){
+  cur = p;
+  document.getElementById('ptag').textContent = p.tag;
+  document.getElementById('pname').textContent = p.name;
+  document.getElementById('psub').textContent = p.sub;
+  document.getElementById('pcard').style.display = 'block';
+  setTimeout(()=>document.getElementById('pcard').scrollIntoView({behavior:'smooth'}),100);
+}
+
+function st(scope, msg, type=''){
+  const el = document.getElementById(scope+'-st');
+  if(el){el.textContent=msg; el.className='stmsg '+type;}
+}
+
+// ===== SAVE =====
+function makeItem(buyPrice){
+  return {
+    id:uid(), name:cur.name, sub:cur.sub, tag:cur.tag, isbn:cur.isbn,
+    buyPrice, scannedAt:new Date().toISOString(),
+    status:'holding', rank:'none',
+    mercari:null, yahoo:null,
+    soldAt:null, soldPrice:null
+  };
+}
+
+function saveOnly(){
+  if(!cur) return;
+  const bp = parseInt(document.getElementById('buy-price').value)||0;
+  items.unshift(makeItem(bp));
+  save();
+  st('scan','💾 リストに保存しました！','ok');
+}
+
+function saveAndCheck(){
+  if(!cur) return;
+  const bp = parseInt(document.getElementById('buy-price').value)||0;
+  const existing = items.find(i=>i.name===cur.name&&i.status==='holding');
+  if(!existing){ items.unshift(makeItem(bp)); save(); }
+  go('market');
+  document.getElementById('mkt-name').value = cur.name;
+  document.getElementById('mkt-buy').value = bp||'';
+}
+
+// ===== MARKET ANALYSIS =====
+function q(id){ return document.getElementById(id); }
+
+function mktName(){ return q('mkt-name').value.trim(); }
+
+// ===== 価格自動計算 =====
+function calcPrices(p){
+  var raw=document.getElementById(p+'-prices').value;
+  var nums=raw.split(/[,、\n\s]+/).map(function(s){return parseInt(s.replace(/[^0-9]/g,''));}).filter(function(n){return !isNaN(n)&&n>0;});
+  if(!nums.length){alert('価格を入力してください（例：300, 350, 280）');return;}
+  var min=Math.min.apply(null,nums);
+  var max=Math.max.apply(null,nums);
+  var avg=Math.round(nums.reduce(function(a,b){return a+b;},0)/nums.length);
+  // フィールドに自動入力
+  document.getElementById(p+'-min').value=min;
+  document.getElementById(p+'-max').value=max;
+  document.getElementById(p+'-avg').value=avg;
+  // 結果表示
+  var res=document.getElementById(p+'-calc-result');
+  res.style.display='block';
+  res.innerHTML='<div style="display:flex;gap:12px;justify-content:space-around;text-align:center">'
+    +'<div><div style="font-size:16px;font-weight:900;color:var(--good)">¥'+avg.toLocaleString()+'</div><div style="font-size:10px;color:var(--muted)">平均（'+nums.length+'件）</div></div>'
+    +'<div><div style="font-size:16px;font-weight:900;color:var(--warn)">¥'+min.toLocaleString()+'</div><div style="font-size:10px;color:var(--muted)">最安値</div></div>'
+    +'<div><div style="font-size:16px;font-weight:900;color:var(--pink)">¥'+max.toLocaleString()+'</div><div style="font-size:10px;color:var(--muted)">最高値</div></div>'
+    +'</div><div style="text-align:center;margin-top:6px;font-size:11px;color:var(--good)">✅ 下のフィールドに自動入力しました！</div>';
+}
+
+function openMercari(status){
+  const n=mktName(); if(!n){alert('商品名を入力してください');return;}
+  const enc=encodeURIComponent(n);
+  window.open(`https://jp.mercari.com/search?keyword=${enc}&status=${status}`,'_blank');
+}
+
+function openYahoo(type){
+  const n=mktName(); if(!n){alert('商品名を入力してください');return;}
+  const enc=encodeURIComponent(n);
+  if(type==='active') window.open(`https://auctions.yahoo.co.jp/search/search?p=${enc}`,'_blank');
+  else window.open(`https://closeout.auctions.yahoo.co.jp/jp/show/closedsearch?p=${enc}`,'_blank');
+}
+
+function analyze(p){
+  const buyPrice = parseInt(q('mkt-buy').value)||0;
+  const fee = p==='m' ? 0.10 : 0.088;
+  const listing = parseInt(q(p+'-list').value)||0;
+  const sold    = parseInt(q(p+'-sold').value)||0;
+  const minP    = parseInt(q(p+'-min').value)||0;
+  const maxP    = parseInt(q(p+'-max').value)||0;
+  const avgSold = parseInt(q(p+'-avg').value)||0;
+
+  if(!listing&&!sold){alert('出品数か成約数を入力してください');return;}
+
+  const total = listing+sold;
+  const sellRate = total>0 ? Math.round(sold/total*100) : 0;
+  const remainRate = 100-sellRate;
+  const ceiling = minP>0 ? minP : maxP;
+  const recPrice = avgSold>0 ? Math.round(avgSold*0.95) : minP>0 ? Math.round(minP*0.9) : 0;
+  const afterFee = Math.round(recPrice*(1-fee));
+  const profit = afterFee - buyPrice;
+  const profitRate = buyPrice>0 ? Math.round(profit/buyPrice*100) : 0;
+
+  // RANK
+  let rank,em,lb,rs,rc;
+  if(sellRate>=60&&profitRate>=30){
+    rank='hot';em='🔥';lb='神案件！買い確定！';rc='rk-hot';
+    rs=`成約率${sellRate}% / 利益率${profitRate}% — 迷わず買って！`;
+  } else if(sellRate>=40&&profitRate>=20){
+    rank='ok';em='✅';lb='買いです！';rc='rk-ok';
+    rs=`成約率${sellRate}% / 利益率${profitRate}% — 積極的に仕入れよう♡`;
+  } else if(sellRate>=20&&profitRate>0){
+    rank='meh';em='🤔';lb='微妙かも...';rc='rk-meh';
+    rs=`成約率${sellRate}% / 利益率${profitRate}% — 在庫リスクあり`;
+  } else {
+    rank='no';em='❌';lb='やめとけ！';rc='rk-no';
+    rs=profitRate<=0?'利益が出ません':`成約率${sellRate}%と低すぎ — 売れ残りリスク大`;
+  }
+
+  // 売れる確率の文言
+  const sellChance = sellRate>=60?'高い（売れやすい）':sellRate>=40?'普通':sellRate>=20?'やや低い':'低い（売れにくい）';
+
+  const rbox=q(p+'-rbox'); rbox.className='rank-box '+rc;
+  q(p+'-em').textContent=em; q(p+'-lb').textContent=lb; q(p+'-rs').textContent=rs;
+
+  const col = rank==='hot'?'var(--pink)':rank==='ok'?'var(--good)':rank==='meh'?'var(--warn)':'var(--bad)';
+  q(p+'-grid').innerHTML=[
+    {v:sellRate+'%',l:'成約率'},
+    {v:remainRate+'%',l:'売れ残り率'},
+    {v:'¥'+ceiling.toLocaleString(),l:'価格の天井'},
+    {v:sellChance,l:'今売れる確率'},
+  ].map(g=>`<div class="agi"><div class="agv" style="color:${col}">${g.v}</div><div class="agl">${g.l}</div></div>`).join('');
+
+  const feeLabel = p==='m'?'手数料(10%)後':'手数料(8.8%)後';
+  q(p+'-tbl').innerHTML=[
+    ['おすすめ出品価格','¥'+recPrice.toLocaleString()],
+    [feeLabel,'¥'+afterFee.toLocaleString()],
+    ['仕入値','¥'+buyPrice.toLocaleString()],
+    ['推定利益',(profit>=0?'+':'')+'¥'+profit.toLocaleString()],
+    ['利益率',profitRate+'%'],
+    ['20%利益達成',profitRate>=20?'✅ 達成！':'❌ 未達成'],
+  ].map(r=>`<tr><td style="color:var(--muted)">${r[0]}</td><td style="color:${r[0]==='推定利益'?(profit>=0?'var(--good)':'var(--bad)'):'var(--text)'}">${r[1]}</td></tr>`).join('');
+
+  q(p+'-result').style.display='block';
+  setTimeout(()=>q(p+'-result').scrollIntoView({behavior:'smooth'}),100);
+
+  // リストのアイテムも更新
+  const nm = mktName();
+  const it = items.find(i=>i.name===nm&&i.status==='holding');
+  if(it){
+    const key = p==='m'?'mercari':'yahoo';
+    it[key]={listing,sold,minP,maxP,avgSold,recPrice,profit,profitRate,sellRate,rank};
+    const ranks=['hot','ok','meh','no'];
+    const allRanks=['mercari','yahoo'].map(k=>it[k]?.rank).filter(Boolean);
+    for(const rk of ranks){ if(allRanks.includes(rk)){it.rank=rk;break;} }
+    if(buyPrice) it.buyPrice=buyPrice;
+    save();
+  }
+}
+
+function calcBuy(){
+  const boP = parseInt(q('bo-price').value)||0;
+  if(!boP){alert('ブックオフの価格を入力してください');return;}
+
+  let bestProfit=null, bestRate=0;
+  [['m',0.10],['y',0.088]].forEach(([p,fee])=>{
+    const avg=parseInt(q(p+'-avg').value)||0;
+    if(avg>0){
+      const rec=Math.round(avg*0.95);
+      const after=Math.round(rec*(1-fee));
+      const pr=after-boP;
+      const rate=boP>0?Math.round(pr/boP*100):0;
+      if(bestProfit===null||pr>bestProfit){bestProfit=pr;bestRate=rate;}
+    }
+  });
+
+  if(bestProfit===null){alert('先にメルカリかヤフオクの分析をしてください');return;}
+
+  let em,lb,rs,rc;
+  if(bestRate>=30){em='🔥';lb='絶対買い！';rc='rk-hot';rs=`利益率${bestRate}%！迷わずGO！♡`;}
+  else if(bestRate>=20){em='✅';lb='買いです！';rc='rk-ok';rs=`利益率${bestRate}%！安心して仕入れよう`;}
+  else if(bestRate>0){em='🤔';lb='ギリかも...';rc='rk-meh';rs=`利益率${bestRate}%。20%には届かない`;}
+  else{em='❌';lb='損します！';rc='rk-no';rs=`利益が出ません（${bestRate}%）。スルーして！`;}
+
+  const col=bestRate>=20?'var(--good)':'var(--bad)';
+  q('bo-rbox').className='rank-box '+rc;
+  q('bo-em').textContent=em; q('bo-lb').textContent=lb; q('bo-rs').textContent=rs;
+  q('bo-grid').innerHTML=[
+    {v:'¥'+boP.toLocaleString(),l:'ブックオフ価格'},
+    {v:(bestProfit>=0?'+':'')+'¥'+bestProfit.toLocaleString(),l:'推定最大利益'},
+    {v:bestRate+'%',l:'利益率'},
+    {v:bestRate>=20?'✅ 達成':'❌ 未達成',l:'20%利益'},
+  ].map(g=>`<div class="agi"><div class="agv" style="color:${col}">${g.v}</div><div class="agl">${g.l}</div></div>`).join('');
+  q('bo-result').style.display='block';
+  setTimeout(()=>q('bo-result').scrollIntoView({behavior:'smooth'}),100);
+}
+
+// ===== LIST =====
+// ===== 名前編集 =====
+function editName(id){
+  const it=items.find(i=>i.id===id); if(!it) return;
+  const newName=prompt('商品名を編集してください：',it.name);
+  if(newName===null||!newName.trim()) return;
+  it.name=newName.trim();
+  save(); renderList();
+}
+
+// ===== 直近5件 =====
+function buildRecentHTML(sold){
+  var inner='';
+  if(!sold.length){
+    inner='<div style="text-align:center;padding:16px;color:var(--muted);font-size:13px">まだ売れた商品がありません♡<br>売れたら「売れた！」ボタンを押してね</div>';
+  } else {
+    for(var i=0;i<sold.length;i++){
+      var it=sold[i];
+      var pr=(it.soldPrice||0)-(it.buyPrice||0);
+      var d=new Date(it.soldAt);
+      var dateStr=(d.getMonth()+1)+'/'+d.getDate();
+      var col=pr>=0?'var(--good)':'var(--bad)';
+      var profStr=(pr>=0?'+':'')+'\u00a5'+pr.toLocaleString();
+      inner+='<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">'
+        +'<span style="font-size:11px;color:var(--muted);min-width:32px">'+dateStr+'</span>'
+        +'<span style="flex:1;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+it.name+'</span>'
+        +'<span style="font-size:12px;color:var(--muted)">\u00a5'+(it.soldPrice||0).toLocaleString()+'</span>'
+        +'<span style="font-size:13px;font-weight:800;color:'+col+'">'+profStr+'</span>'
+        +'</div>';
+    }
+  }
+  return '<div class="card" style="margin-bottom:12px">'
+    +'<div class="clabel">\ud83d\udd50 直近の売却（最新5件）</div>'
+    +inner+'</div>';
+}
+
+function renderRecentSales(){
+  var sold=items.filter(function(i){return i.status==='sold';})
+    .sort(function(a,b){return new Date(b.soldAt)-new Date(a.soldAt);})
+    .slice(0,5);
+  var html=buildRecentHTML(sold);
+  var e1=document.getElementById('recent-sales');
+  var e2=document.getElementById('recent-sales-budget');
+  if(e1) e1.innerHTML=html;
+  if(e2) e2.innerHTML=html;
+}
+
+function setFilter(f,el){
+  curFilter=f;
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+const rankDot={hot:'d-hot',ok:'d-ok',meh:'d-meh',no:'d-no',none:'d-none'};
+const rankEm={hot:'🔥',ok:'✅',meh:'🤔',no:'❌',none:'—'};
+
+function renderList(){
+  const c=document.getElementById('list-body');
+  let filtered=items;
+  if(curFilter==='sold') filtered=items.filter(i=>i.status==='sold');
+  else if(curFilter==='all') filtered=items.filter(i=>i.status==='holding');
+  else filtered=items.filter(i=>i.rank===curFilter&&i.status==='holding');
+
+  if(!filtered.length){
+    c.innerHTML=`<div class="empty"><div class="ei">${curFilter==='sold'?'🎉':'📦'}</div><p>${curFilter==='sold'?'まだ売れた商品がありません':'スキャンして商品を追加してね♡'}</p></div>`;
+    return;
+  }
+
+  c.innerHTML=filtered.map(item=>{
+    const best=item.mercari||item.yahoo;
+    const profit=best?best.profit:null;
+    const pStr=profit!==null?(profit>=0?`+¥${profit.toLocaleString()}`:`-¥${Math.abs(profit).toLocaleString()}`):'未分析';
+    const pCol=profit!==null?(profit>=0?'var(--good)':'var(--bad)'):'var(--muted)';
+    const date=new Date(item.scannedAt).toLocaleDateString('ja');
+    const buyStr=item.buyPrice?`仕入¥${item.buyPrice.toLocaleString()}`:'仕入未入力';
+    const days=daysSince(item.scannedAt);
+    const daysTag=item.status==='holding'?(days>=30?`<span style="color:var(--bad);font-size:11px;font-weight:800">⚠️ ${days}日経過！値下げ検討を</span>`:`<span style="color:var(--muted);font-size:11px">${days}日在庫</span>`):'';
+    const soldStr=item.status==='sold'?`売却済 ¥${item.soldPrice?.toLocaleString()}`:`${buyStr}`;
+    const dot=rankDot[item.rank]||'d-none';
+    const em=rankEm[item.rank]||'—';
+
+    return `<div class="li ${item.status==='sold'?'sold':''}">
+      <div class="li-top">
+        <span class="rdot ${dot}"></span>
+        <div class="li-info">
+          <div class="li-name">${em} ${item.name} <button onclick="editName('${item.id}')" style="background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:0 2px">✏️</button></div>
+          <div class="li-sub">${soldStr} · ${date}</div>
+          <div>${daysTag}</div>
+        </div>
+        <div class="li-right">
+          <div class="li-profit" style="color:${pCol}">${pStr}</div>
+          ${best?`<div style="font-size:11px;color:var(--muted)">利益率${best.profitRate}%</div>`:''}
+        </div>
+      </div>
+      <div class="li-acts">
+        <button class="btn btn-sm btn-pink" onclick="openDetail('${item.id}')">詳細</button>
+        ${item.status==='holding'?`<button class="btn btn-sm btn-outline" onclick="goMarket('${item.id}')">相場チェック</button>
+        <button class="btn btn-sm btn-outline" onclick="markSold('${item.id}')">売れた！</button>`:''}
+        <button class="btn btn-sm btn-outline" onclick="delItem('${item.id}')">削除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openDetail(id){
+  const it=items.find(i=>i.id===id); if(!it) return;
+  const m=it.mercari, y=it.yahoo;
+  let html=`<div style="color:var(--muted);font-size:13px;margin-bottom:12px">${it.sub||''}</div>
+  <table class="ptable" style="margin-bottom:12px"><tbody>
+    <tr><td style="color:var(--muted)">仕入値</td><td>¥${it.buyPrice?.toLocaleString()||'未入力'}</td></tr>
+    <tr><td style="color:var(--muted)">スキャン日</td><td>${new Date(it.scannedAt).toLocaleDateString('ja')}</td></tr>
+    ${it.status==='sold'?`<tr><td style="color:var(--muted)">売却日</td><td>${new Date(it.soldAt).toLocaleDateString('ja')}</td></tr>
+    <tr><td style="color:var(--muted)">売値</td><td>¥${it.soldPrice?.toLocaleString()}</td></tr>
+    <tr><td style="color:var(--muted)">利益</td><td style="color:var(--good)">+¥${((it.soldPrice||0)-(it.buyPrice||0)).toLocaleString()}</td></tr>`:''}
+  </tbody></table>`;
+
+  if(m) html+=`<div style="font-weight:800;margin-bottom:8px;color:var(--pink)">🛍️ メルカリ分析</div>
+  <table class="ptable" style="margin-bottom:12px"><tbody>
+    <tr><td style="color:var(--muted)">成約率</td><td>${m.sellRate}%</td></tr>
+    <tr><td style="color:var(--muted)">売れ残り率</td><td>${100-m.sellRate}%</td></tr>
+    <tr><td style="color:var(--muted)">おすすめ価格</td><td>¥${m.recPrice?.toLocaleString()}</td></tr>
+    <tr><td style="color:var(--muted)">推定利益</td><td style="color:${m.profit>=0?'var(--good)':'var(--bad)'}">${m.profit>=0?'+':''}¥${m.profit?.toLocaleString()}</td></tr>
+    <tr><td style="color:var(--muted)">利益率</td><td>${m.profitRate}%</td></tr>
+  </tbody></table>`;
+
+  if(y) html+=`<div style="font-weight:800;margin-bottom:8px;color:#9944dd">🏷️ ヤフオク分析</div>
+  <table class="ptable" style="margin-bottom:12px"><tbody>
+    <tr><td style="color:var(--muted)">成約率</td><td>${y.sellRate}%</td></tr>
+    <tr><td style="color:var(--muted)">売れ残り率</td><td>${100-y.sellRate}%</td></tr>
+    <tr><td style="color:var(--muted)">おすすめ価格</td><td>¥${y.recPrice?.toLocaleString()}</td></tr>
+    <tr><td style="color:var(--muted)">推定利益</td><td style="color:${y.profit>=0?'var(--good)':'var(--bad)'}">${y.profit>=0?'+':''}¥${y.profit?.toLocaleString()}</td></tr>
+    <tr><td style="color:var(--muted)">利益率</td><td>${y.profitRate}%</td></tr>
+  </tbody></table>`;
+
+  if(it.status==='holding') html+=`<button class="btn btn-pink btn-full" onclick="goMarket('${it.id}');closeModal()">📊 相場を再チェック</button>`;
+
+  document.getElementById('modal-title').textContent=it.name;
+  document.getElementById('modal-body').innerHTML=html;
+  document.getElementById('modal-bg').classList.add('open');
+}
+
+function closeModal(){ document.getElementById('modal-bg').classList.remove('open'); }
+
+function goMarket(id){
+  const it=items.find(i=>i.id===id); if(!it) return;
+  cur={name:it.name,sub:it.sub,tag:it.tag,isbn:it.isbn};
+  go('market');
+  document.getElementById('mkt-name').value=it.name;
+  document.getElementById('mkt-buy').value=it.buyPrice||'';
+}
+
+function markSold(id){
+  const it=items.find(i=>i.id===id); if(!it) return;
+  const p=prompt(`「${it.name}」\nいくらで売れましたか？（¥）`);
+  if(p===null) return;
+  it.status='sold'; it.soldAt=new Date().toISOString(); it.soldPrice=parseInt(p)||0;
+  save(); renderList();
+}
+
+function delItem(id){
+  if(!confirm('削除しますか？')) return;
+  items=items.filter(i=>i.id!==id);
+  save(); renderList(); renderBudget();
+}
+
+// ===== BUDGET =====
+function renderBudget(){
+  const sold=items.filter(i=>i.status==='sold');
+  const holding=items.filter(i=>i.status==='holding');
+  const now=new Date();
+  const thisMonth=sold.filter(i=>{const d=new Date(i.soldAt);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();});
+  const monthP=thisMonth.reduce((s,i)=>s+(i.soldPrice||0)-(i.buyPrice||0),0);
+  const totalP=sold.reduce((s,i)=>s+(i.soldPrice||0)-(i.buyPrice||0),0);
+
+  renderGoal(monthP);
+  document.getElementById('sgrid').innerHTML=[
+    {v:'¥'+monthP.toLocaleString(),l:'今月の利益',c:monthP>=0?'var(--good)':'var(--bad)'},
+    {v:'¥'+totalP.toLocaleString(),l:'累計利益',c:totalP>=0?'var(--pink)':'var(--bad)'},
+    {v:holding.length+'点',l:'在庫数',c:'var(--text)'},
+    {v:sold.length+'点',l:'売却済み',c:'var(--text)'},
+  ].map(s=>`<div class="sc"><div class="sv" style="color:${s.c}">${s.v}</div><div class="sl">${s.l}</div></div>`).join('');
+
+  const bl=document.getElementById('budget-body');
+  if(!sold.length){
+    bl.innerHTML=`<div class="empty"><div class="ei">🎉</div><p>売れた商品がここに記録されます♡</p></div>`;
+    return;
+  }
+  bl.innerHTML=sold.sort((a,b)=>new Date(b.soldAt)-new Date(a.soldAt)).map(it=>{
+    const pr=(it.soldPrice||0)-(it.buyPrice||0);
+    return `<div class="sold-row">
+      <div class="sold-name">${it.name}</div>
+      <div class="sold-nums">
+        <span style="color:var(--muted)">仕入 ¥${it.buyPrice?.toLocaleString()||'?'}</span>
+        <span style="color:var(--muted)">→</span>
+        <span>¥${it.soldPrice?.toLocaleString()||'?'}</span>
+        <span style="font-weight:900;color:${pr>=0?'var(--good)':'var(--bad)'}">${pr>=0?'+':''}¥${pr.toLocaleString()}</span>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px">売却日: ${new Date(it.soldAt).toLocaleDateString('ja')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== 在庫日数 =====
+function daysSince(dateStr){
+  return Math.floor((Date.now()-new Date(dateStr))/(1000*60*60*24));
+}
+
+// ===== 月間目標 =====
+function saveGoal(){
+  const v=parseInt(document.getElementById('goal-input').value)||0;
+  if(v>0) localStorage.setItem('sedori_goal',v);
+  renderBudget();
+}
+
+function renderGoal(monthProfit){
+  const goal=parseInt(localStorage.getItem('sedori_goal'))||0;
+  const el=document.getElementById('goal-display');
+  const inp=document.getElementById('goal-input');
+  if(goal>0 && inp && !inp.value) inp.value=goal;
+  if(!el) return;
+  if(!goal){ el.innerHTML=''; return; }
+  const pct=Math.min(Math.round(monthProfit/goal*100),100);
+  const col=pct>=100?'var(--good)':pct>=50?'var(--warn)':'var(--pink)';
+  const remaining=Math.max(goal-monthProfit,0);
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+      <span style="color:var(--muted)">今月の利益</span>
+      <span style="font-weight:800">¥${monthProfit.toLocaleString()} / ¥${goal.toLocaleString()}</span>
+    </div>
+    <div style="background:var(--card2);border-radius:100px;height:10px;overflow:hidden;margin-bottom:6px">
+      <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--pink),var(--red));border-radius:100px;transition:width .5s"></div>
+    </div>
+    <div style="text-align:center;font-size:13px;color:${col};font-weight:800">
+      ${pct>=100?'🎉 目標達成！！おめでとう♡':`あと ¥${remaining.toLocaleString()} で目標達成！`}
+    </div>`;
+}
+
+// ===== 送料計算機 =====
+function calcShipping(){
+  const size=parseInt(document.getElementById('ship-size').value)||0;
+  const weight=parseInt(document.getElementById('ship-weight').value)||0;
+  const type=document.getElementById('ship-type').value;
+  if(!size&&!weight){alert('サイズか重さを入力してください');return;}
+
+  const options=[];
+
+  // ネコポス (A4・厚さ2.5cm・1kg以内 → 3辺60cm以内の目安)
+  if(weight<=1000&&size<=60){
+    options.push({name:'📮 ネコポス（らくらく）',price:210,note:'ポスト投函・追跡あり'});
+  }
+  // ゆうパケット
+  if(weight<=1000&&size<=60){
+    options.push({name:'📮 ゆうパケット（ゆうゆう）',price:230,note:'ポスト投函・追跡あり'});
+  }
+  // ゆうパケットポスト
+  if(weight<=2000&&size<=60){
+    options.push({name:'📮 ゆうパケットポスト',price:215,note:'専用シール63円別途'});
+  }
+  // 宅急便コンパクト
+  if(size<=60){
+    options.push({name:'📦 宅急便コンパクト（らくらく）',price:450,note:'専用BOX70円別途'});
+  }
+  // サイズ別
+  if(size<=60)  options.push({name:'📦 宅急便60（らくらく）',price:750,note:'2kgまで'});
+  if(size<=80)  options.push({name:'📦 宅急便80（らくらく）',price:850,note:'5kgまで'});
+  if(size<=100) options.push({name:'📦 宅急便100（らくらく）',price:1050,note:'10kgまで'});
+  if(size<=60)  options.push({name:'📦 ゆうパック60（ゆうゆう）',price:770,note:'25kgまで'});
+  if(size<=80)  options.push({name:'📦 ゆうパック80（ゆうゆう）',price:870,note:'25kgまで'});
+  if(size<=100) options.push({name:'📦 ゆうパック100（ゆうゆう）',price:1070,note:'25kgまで'});
+
+  options.sort((a,b)=>a.price-b.price);
+  const best=options[0];
+
+  const el=document.getElementById('ship-result');
+  el.style.display='block';
+  el.innerHTML=`
+    <div class="rank-box rk-ok" style="margin-bottom:10px">
+      <div class="rk-em">📦</div>
+      <div class="rk-lb">最安: ${best.name}</div>
+      <div class="rk-rs">送料 ¥${best.price} — ${best.note}</div>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px">他の選択肢</div>
+    ${options.slice(1,4).map(o=>`
+      <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px">
+        <span>${o.name}</span>
+        <span style="font-weight:800">¥${o.price}</span>
+      </div>`).join('')}`;
+}
+
+// ===== 値引き交渉シミュレーター =====
+function calcNeg(){
+  const price=parseInt(document.getElementById('neg-price').value)||0;
+  const buy=parseInt(document.getElementById('neg-buy').value)||0;
+  const ship=parseInt(document.getElementById('neg-ship').value)||0;
+  if(!price){alert('出品価格を入力してください');return;}
+
+  const fee=price*0.10; // メルカリ手数料10%
+  const currentProfit=price-fee-buy-ship;
+  const currentRate=buy>0?Math.round(currentProfit/buy*100):0;
+
+  // 20%利益を確保できる最低価格
+  const minFor20=buy>0?Math.ceil((buy*1.2+buy*0.10+ship)/0.90):0;
+  // トントン（利益0）の最低価格
+  const minBreakeven=Math.ceil((buy+ship)/0.90);
+
+  const el=document.getElementById('neg-result');
+  el.style.display='block';
+  el.innerHTML=`
+    <table class="ptable" style="margin-bottom:12px">
+      <tbody>
+        <tr><td style="color:var(--muted)">現在の出品価格</td><td>¥${price.toLocaleString()}</td></tr>
+        <tr><td style="color:var(--muted)">現在の利益</td><td style="color:${currentProfit>=0?'var(--good)':'var(--bad)'}">${currentProfit>=0?'+':''}¥${currentProfit.toLocaleString()}（${currentRate}%）</td></tr>
+      </tbody>
+    </table>
+    <div style="font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px">値引き可能ライン</div>
+    <div class="agrid">
+      <div class="agi"><div class="agv" style="color:var(--good)">¥${minFor20.toLocaleString()}</div><div class="agl">利益20%キープ</div></div>
+      <div class="agi"><div class="agv" style="color:var(--warn)">¥${minBreakeven.toLocaleString()}</div><div class="agl">トントン（限界）</div></div>
+    </div>
+    <div style="background:rgba(255,77,141,.1);border:1px solid rgba(255,77,141,.3);border-radius:10px;padding:10px;margin-top:10px;font-size:13px;line-height:1.7">
+      💬 <strong>交渉の答え方：</strong><br>
+      ${price-minFor20>0?`¥${(price-minFor20).toLocaleString()}まで値引きOK（利益20%キープ）`:'値引きすると利益20%を下回ります'}<br>
+      どうしても売りたいなら¥${minBreakeven.toLocaleString()}まで（これ以下は赤字！）
+    </div>`;
+}
+
+// ===== 起動時に初期表示 =====
+renderRecentSales();
+renderBudget();
+
+// ===== SW =====
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
